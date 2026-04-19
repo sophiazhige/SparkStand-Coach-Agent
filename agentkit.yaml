@@ -1,0 +1,48 @@
+common:
+  agent_name: prolift_coach
+  entry_point: main.py
+  description: AgentKit project prolift_coach - Basic Agent App
+  language: Python
+  language_version: '3.11'
+  agent_type: Basic App
+  dependencies_file: requirements.txt
+  runtime_envs:
+    MODEL_AGENT_NAME: deepseek-chat
+    MODEL_AGENT_API_KEY: YOUR_DEEPSEEK_API_KEY
+    MODEL_AGENT_API_BASE: https://api.deepseek.com/v1/
+    MODEL_AGENT_PROVIDER: openai
+    LOG_LEVEL: info
+    OTEL_METRICS_EXPORTER: none
+    OTEL_TRACES_EXPORTER: none
+    OTEL_LOGS_EXPORTER: none
+  launch_type: cloud
+launch_types:
+  cloud:
+    region: cn-beijing
+    tos_bucket: agentkit-platform-{{account_id}}
+    image_tag: '{{timestamp}}'
+    cr_instance_name: agentkit-platform-{{account_id}}
+    cr_namespace_name: agentkit
+    cr_repo_name: prolift_coach
+    cr_auto_create_instance_type: Micro
+    cr_image_full_url: agentkit-platform-2100742881-cn-beijing.cr.volces.com/agentkit/prolift_coach:20260417220153
+    build_timeout: 3600
+    cp_workspace_name: agentkit-cli-workspace
+    cp_pipeline_name: prolift_coach-0ghhfc0g
+    cp_pipeline_id: 83b9370466ea4a3aa7dcd2a5476b9ead
+    runtime_id: r-yek6g7p8u8o2eybtnu3d
+    runtime_name: prolift_coach-0ghhfc0g
+    runtime_role_name: AgentKit_Runtime_Default_ServiceRole_51obocg
+    runtime_auth_type: no_auth
+    runtime_apikey_name: API-KEY-q0fpqdpa
+    runtime_apikey: YOUR_RUNTIME_APIKEY
+    runtime_jwt_allowed_clients: []
+    runtime_endpoint: https://sd7gi5gqkkl4c4a36ldkg.apigateway-cn-beijing.volceapi.com
+  hybrid:
+    region: cn-beijing
+    cr_instance_name: prolift_coach
+    cr_namespace_name: agentkit
+    cr_repo_name: coach
+    runtime_auth_type: key_auth
+docker_build:
+  platform: auto

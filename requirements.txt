@@ -1,0 +1,5 @@
+# 云端部署精简版：去掉重型 ML 包（sentence-transformers 会拉入 PyTorch+CUDA，镜像膨胀到 3GB+）
+# RAG 在云端降级为关键词检索，本地演示时用完整版
+python-dotenv
+requests
+lark-oapi

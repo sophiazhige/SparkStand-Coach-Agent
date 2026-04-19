@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Env & secrets
+.env
+.env.*
+*.secret
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Runtime
+*.log
+uv.lock
+
+# Memory (personal data, not needed in repo)
+memory/profiles/
+
+# PDF exports (generated files)
+*.pdf
