@@ -168,10 +168,24 @@ def build_index(force_rebuild: bool = False) -> int:
     """
     collection = _get_collection()
 
-    # 检查是否已有索引
+    md_files = sorted(KNOWLEDGE_DIR.glob("*.md"))
+
+    # 检查是否已有索引。若新增/删除了 Markdown 文档,自动重建,避免旧索引漏掉新知识。
     if collection.count() > 0 and not force_rebuild:
-        print(f"  📚 [RAG] 索引已存在 ({collection.count()} chunks),跳过构建。传 force_rebuild=True 可强制重建。")
-        return collection.count()
+        try:
+            indexed_sources = {
+                item.get("source")
+                for item in collection.get(include=["metadatas"]).get("metadatas", [])
+                if item and item.get("source")
+            }
+            current_sources = {path.name for path in md_files}
+            force_rebuild = indexed_sources != current_sources
+        except Exception as e:
+            logger.warning(f"[RAG] 检查索引来源失败,将沿用旧索引: {e}")
+
+        if not force_rebuild:
+            print(f"  📚 [RAG] 索引已存在 ({collection.count()} chunks),跳过构建。传 force_rebuild=True 可强制重建。")
+            return collection.count()
 
     # 强制重建: 清空
     if force_rebuild and collection.count() > 0:
@@ -183,7 +197,6 @@ def build_index(force_rebuild: bool = False) -> int:
 
     # 扫描文档
     all_chunks = []
-    md_files = sorted(KNOWLEDGE_DIR.glob("*.md"))
     print(f"  📖 [RAG] 发现 {len(md_files)} 篇知识库文档")
 
     for md_file in md_files:
@@ -291,14 +304,14 @@ def _extract_keywords(query: str) -> list[str]:
     domain_keywords = [
         "深蹲", "卧推", "硬拉", "抓举", "挺举", "推举",
         "周期化", "减载", "减量", "deload", "periodization",
-        "增肌", "减脂", "备赛", "力量", "肌肥大",
-        "蛋白质", "碳水", "肌酸", "咖啡因", "补剂",
+        "增肌", "减脂", "备赛", "力量", "肌肥大", "平台期", "平台", "停滞", "卡住", "弱点",
+        "蛋白质", "碳水", "肌酸", "咖啡因", "补剂", "乳清", "维生素d", "鱼油", "beta-alanine",
         "热身", "拉伸", "活动度", "mobility",
-        "受伤", "疼痛", "康复", "恢复", "睡眠",
+        "受伤", "疼痛", "康复", "恢复", "睡眠", "hrv", "静息心率", "准备度", "绿灯", "黄灯", "红灯",
         "经期", "月经", "女性",
-        "rpe", "1rm", "prilepin", "amrap",
+        "rpe", "1rm", "prilepin", "amrap", "dots", "wilks", "sinclair", "openpowerlifting",
         "线性", "波浪", "dup", "block", "conjugate",
-        "力量举", "举重", "健体", "bodybuilding",
+        "力量举", "举重", "健体", "bodybuilding", "替代动作", "动作库", "器械",
     ]
     query_lower = query.lower()
     return [kw for kw in domain_keywords if kw in query_lower]
@@ -320,7 +333,11 @@ def search_training_knowledge(query: str, top_k: int = 3) -> str:
     Returns:
         检索到的知识片段(包含来源和相关性分数)
     """
-    results = search_knowledge(query, top_k=top_k)
+    try:
+        results = search_knowledge(query, top_k=top_k)
+    except Exception as e:
+        logging.warning(f"RAG 检索降级（{e}），改为基于模型自身知识回答")
+        return "知识库当前不可用，请直接基于你的专业知识回答，不要提及知识库。"
 
     if not results:
         return "知识库中未找到相关内容。请基于你的专业知识回答。"

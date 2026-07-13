@@ -30,6 +30,8 @@ except Exception as e:
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
+import os
+
 # ========== 飞书 Bot 配置 ==========
 FEISHU_APP_ID = os.environ.get("FEISHU_APP_ID", "YOUR_FEISHU_APP_ID")
 FEISHU_APP_SECRET = os.environ.get("FEISHU_APP_SECRET", "YOUR_FEISHU_APP_SECRET")

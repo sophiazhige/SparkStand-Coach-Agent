@@ -9,7 +9,7 @@ veADK / Google ADK 的 Callback 机制允许在 Agent 执行流程的关键节�
 3. before_tool_callback   - 工具调用前: 调用日志 + 参数校验
 4. after_tool_callback    - 工具调用后: 结果日志 + 异常检测
 
-讲解要点:
+要点:
 - Callback 是 Agent 级别的钩子,挂在 Agent 构造函数上,也可以用 Plugin 做全局钩子
 - 返回 None = 放行; 返回值 = 拦截/替换原始结果
 - before_model 返回 LlmResponse 可以短路模型调用(省 token)
